@@ -1,0 +1,20 @@
+cmake_minimum_required(VERSION 4.2)
+
+function(run)
+  execute_process(COMMAND "${CMAKE_COMMAND}" ${ARGV} COMMAND_ERROR_IS_FATAL ANY)
+endfunction()
+
+string(RANDOM LENGTH 8 ALPHABET 0123456789abcdef id)
+set(work "${CMAKE_CURRENT_BINARY_DIR}/bundle-smoke-${id}")
+run(-S "${CMAKE_CURRENT_LIST_DIR}" -B "${work}/producer" -G Ninja -DCMAKE_BUILD_TYPE=Release)
+run(--build "${work}/producer")
+run(--install "${work}/producer" --prefix "${work}/sdk")
+
+file(RENAME "${work}/sdk" "${work}/relocated")
+file(RENAME "${work}/producer/vendor" "${work}/vendor-hidden")
+run(-S "${CMAKE_CURRENT_LIST_DIR}" -B "${work}/consumer" -G Ninja -DCMAKE_BUILD_TYPE=Release -Dsdk=${work}/relocated)
+run(--build "${work}/consumer")
+if(WIN32)
+  set(suffix .exe)
+endif()
+execute_process(COMMAND "${work}/consumer/smoke${suffix}" COMMAND_ERROR_IS_FATAL ANY)
