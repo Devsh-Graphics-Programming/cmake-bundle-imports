@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="https://devsh-graphics-programming.github.io/Nabla-Asset-Manifests/auxiliary/nabla-glow.svg" alt="Nabla" width="180" height="180" />
+  <img src="https://github.com/Devsh-Graphics-Programming/Nabla/raw/master/nabla-glow.svg" alt="Nabla" width="200" height="200" />
 </div>
 
 <p align="center">
