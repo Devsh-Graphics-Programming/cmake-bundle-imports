@@ -96,18 +96,23 @@ target_link_libraries(app PRIVATE Example::example)
 
 ### Imported target visibility
 
-The project decides which imports to make visible. If the top-level directory
-can already see the imported targets, `include()` is enough.
-For a dependency resolved in a subdirectory, choose either
-`find_package(Dependency CONFIG REQUIRED GLOBAL)` for that package or
-`-DCMAKE_FIND_PACKAGE_TARGETS_GLOBAL=ON` when configuring the SDK producer.
+`include()` is enough when each imported target has a single definition
+visible from the top-level directory. If separate directories declare the
+same imported target name, the install step can report an error like this.
 
-If you set the variable in the top-level `CMakeLists.txt` instead, put it
-before the first relevant `find_package()` and before any `add_subdirectory()`
-that runs those lookups. The variable affects subsequent package lookups
-throughout that scope and its subdirectories. Each bundled target name must
-refer to a single definition. For targets declared directly in subdirectories,
-use `IMPORTED GLOBAL` when creating the target.
+```text
+BundleImportedTargets found more than one definition of glm::glm-header-only.
+```
+
+This can happen when sibling directories call `find_package()` for the
+same dependency. For packages resolved in subdirectories, use
+`find_package(Dependency CONFIG REQUIRED GLOBAL)` at the first lookup or
+configure the SDK producer with `-DCMAKE_FIND_PACKAGE_TARGETS_GLOBAL=ON`.
+
+To set the variable in the top-level `CMakeLists.txt`, put
+`set(CMAKE_FIND_PACKAGE_TARGETS_GLOBAL ON)` before the relevant
+`find_package()` or `add_subdirectory()` calls. For targets declared directly
+in subdirectories, create a single `IMPORTED GLOBAL` target.
 
 ## How it works
 
